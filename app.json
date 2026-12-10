@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "HBPlus Domain Auth",
+    "slug": "hbplus-domain-auth",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "hbplusdomainauth",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "fit.hbplus.domainauth"
+    },
+    "android": {
+      "package": "fit.hbplus.domainauth"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser"
+    ]
+  }
+}
