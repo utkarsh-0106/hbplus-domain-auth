@@ -1,220 +1,193 @@
-import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { useAuth } from '@/context/AuthContext';
-import { getAllowedDomain } from '@/utils/domainValidator';
-import { Redirect } from 'expo-router';
 import React from 'react';
 import {
   ActivityIndicator,
   Platform,
-  ScrollView,
+  Pressable,
+  SafeAreaView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
 export default function LoginScreen() {
-  const {
-    isAuthorized,
-    isInitializing,
-    isSigningIn,
-    errorMessage,
-    envWarning,
-    signInWithGoogle,
-  } = useAuth();
-
-  const allowedDomain = getAllowedDomain();
-
-  if (isInitializing) {
-    return (
-      <View style={styles.centeredScreen}>
-        <ActivityIndicator size="large" color="#2563EB" />
-      </View>
-    );
-  }
-
-  if (isAuthorized) {
-    return <Redirect href="/dashboard" />;
-  }
+  const { signInWithGoogle, errorMessage, isSigningIn } = useAuth();
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.scrollContainer}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={styles.card}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandBadge}>
-            <Text style={styles.brandBadgeText}>HB+</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <View style={styles.card}>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>HBPLUS WORKSPACE</Text>
           </View>
-          <Text style={styles.domainPill}>@{allowedDomain}</Text>
-        </View>
 
-        <Text style={styles.title}>Sign in to HBPlus</Text>
-        <Text style={styles.subtitle}>
-          Restricted workspace authentication. Sign in with your official{' '}
-          <Text style={styles.inlineDomain}>@{allowedDomain}</Text> Google
-          account to access the dashboard.
-        </Text>
-
-        {envWarning ? (
-          <View style={styles.warningBanner}>
-            <Text style={styles.warningText}>{envWarning}</Text>
-          </View>
-        ) : null}
-
-        {errorMessage ? (
-          <View style={styles.errorBanner} accessibilityLiveRegion="polite">
-            <Text style={styles.errorTitle}>Authentication Blocked</Text>
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          </View>
-        ) : null}
-
-        <View style={styles.actionArea}>
-          <GoogleSignInButton
-            onPress={signInWithGoogle}
-            loading={isSigningIn}
-            disabled={isSigningIn}
-            label="Sign in with Google"
-          />
-        </View>
-
-        <View style={styles.footerBox}>
-          <Text style={styles.footerText}>
-            Only verified <Text style={styles.footerBold}>@{allowedDomain}</Text>{' '}
-            addresses are permitted. External accounts are automatically signed
-            out and blocked.
+          <Text style={styles.title}>Welcome back</Text>
+          <Text style={styles.subtitle}>
+            Sign in with your official <Text style={styles.highlight}>@hbplus.fit</Text>{' '}
+            Google account to access your team dashboard and role permissions.
           </Text>
+
+          {errorMessage ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorTitle}>Sign-in blocked</Text>
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            </View>
+          ) : null}
+
+          <Pressable
+            onPress={signInWithGoogle}
+            disabled={isSigningIn}
+            style={({ pressed }) => [
+              styles.googleButton,
+              pressed && !isSigningIn && styles.googleButtonPressed,
+              isSigningIn && styles.buttonDisabled,
+            ]}
+          >
+            {isSigningIn ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <View style={styles.buttonContent}>
+                <View style={styles.gCircle}>
+                  <Text style={styles.gLetter}>G</Text>
+                </View>
+                <Text style={styles.googleButtonText}>Continue with Google</Text>
+              </View>
+            )}
+          </Pressable>
+
+          <View style={styles.footerNote}>
+            <Text style={styles.footerText}>
+              Protected by domain policy &amp; role-based access control
+            </Text>
+          </View>
         </View>
       </View>
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  centeredScreen: {
+  safeArea: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#F4F7FB',
   },
-  scrollContainer: {
-    flexGrow: 1,
-    backgroundColor: '#F1F5F9',
-    alignItems: 'center',
+  container: {
+    flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
   },
   card: {
     width: '100%',
     maxWidth: 440,
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 28,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5EBF3',
     ...(Platform.OS === 'web'
-      ? {
-          boxShadow: '0 10px 30px rgba(15, 23, 42, 0.08)',
-        }
-      : {
-          elevation: 3,
-        }),
+      ? ({
+          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.06)',
+        } as any)
+      : {}),
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  brandBadge: {
-    backgroundColor: '#0F172A',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  brandBadgeText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
-    fontSize: 14,
-    letterSpacing: 0.5,
-  },
-  domainPill: {
-    backgroundColor: '#EFF6FF',
-    color: '#1D4ED8',
-    fontSize: 12,
-    fontWeight: '700',
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EEF2FF',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
+    marginBottom: 14,
+  },
+  badgeText: {
+    color: '#3730A3',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
   },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: '#0F172A',
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 15,
+    lineHeight: 22,
     color: '#475569',
-    marginBottom: 20,
+    marginBottom: 22,
   },
-  inlineDomain: {
-    fontWeight: '700',
-    color: '#0F172A',
+  highlight: {
+    fontWeight: '600',
+    color: '#1E293B',
   },
-  warningBanner: {
-    backgroundColor: '#FFFBEB',
-    borderWidth: 1,
-    borderColor: '#FCD34D',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 16,
-  },
-  warningText: {
-    color: '#92400E',
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  errorBanner: {
+  errorBox: {
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
-    borderRadius: 10,
-    padding: 14,
+    borderColor: '#FECACA',
+    borderRadius: 12,
+    padding: 12,
     marginBottom: 18,
   },
   errorTitle: {
-    fontSize: 13,
-    fontWeight: '700',
     color: '#991B1B',
-    marginBottom: 4,
+    fontWeight: '700',
+    fontSize: 13,
+    marginBottom: 2,
   },
   errorText: {
-    fontSize: 13,
-    lineHeight: 19,
     color: '#B91C1C',
-    fontWeight: '500',
+    fontSize: 13,
+    lineHeight: 18,
   },
-  actionArea: {
-    marginTop: 4,
-    marginBottom: 20,
+  googleButton: {
+    backgroundColor: '#2563EB',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 50,
   },
-  footerBox: {
+  googleButtonPressed: {
+    backgroundColor: '#1D4ED8',
+  },
+  buttonDisabled: {
+    opacity: 0.7,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  gCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gLetter: {
+    color: '#2563EB',
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  googleButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  footerNote: {
+    marginTop: 18,
+    paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
-    paddingTop: 16,
+    alignItems: 'center',
   },
   footerText: {
     fontSize: 12,
-    lineHeight: 18,
     color: '#64748B',
     textAlign: 'center',
-  },
-  footerBold: {
-    fontWeight: '700',
-    color: '#334155',
   },
 });
